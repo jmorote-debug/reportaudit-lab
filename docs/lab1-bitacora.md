@@ -61,9 +61,9 @@ Se utiliza ✓ cuando una herramienta detecta el hallazgo y ✗ cuando no lo det
 |---|---|---|---|---|---|---|---|
 | H1 Inyección SQL en `buscar_reportes_cliente` | ✓ | ✗ | ✓ | Detectado | ✓ | ✗ | ✗ |
 | H2 Inyección de comandos en `convertir_a_pdf` | ✓ | ✗ | ✓ | Detectado | ✓ | ✗ | ✗ |
-| H3 Deserialización YAML insegura en `cargar_configuracion` | ✓ | ✗ | ✗ | Pendiente de transcribir regla | ✗ | ✓ `python.lang.security.deserialization.avoid-pyyaml-load.avoid-pyyaml-load` | ✗ |
+| H3 Deserialización YAML insegura en `cargar_configuracion` | ✓ | ✗ | ✗ | ✗ No registrado en los Issues revisados | ✗ | ✓ `python.lang.security.deserialization.avoid-pyyaml-load.avoid-pyyaml-load` | ✗ |
 | H4 Hash MD5 en `hash_password_legacy` | ✓ | ✓ `python:S4790` | ✓ `python:S4790` | Detectado | ✓ | ✓ `python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5` / `python.lang.security.audit.md5-used-as-password.md5-used-as-password` | ✗ |
-| H5 Clave de API escrita en el código | ✓ | ✗ | ✗ | Pendiente de comprobar | ✗ | ✗ | ✗ |
+| H5 Clave de API escrita en el código | ✓ | ✗ | ✗ | ✗ No registrado en los Issues revisados | ✗ | ✗ | ✗ |
 | H6 Contraseña SMTP escrita en el código | ✓ | ✓ `python:S2068` | ✓ `python:S2068` / `secrets:S7552` | Detectado | ✗ | ✗ | ✗ |
 
 ## SonarQube Cloud
@@ -97,14 +97,14 @@ La auditoría manual, SonarQube, CodeQL y Semgrep encuentran conjuntos diferente
 | #3 | Block insecure commits with a Semgrep pre-commit hook | PR #16 — cerrado |
 | #4 | Enable Dependabot alerts and security updates | PR #17 — configuración realizada; no se observaron alertas abiertas |
 | #5 | Remediate the findings of the security audit | PR #20 — fusionado |
-| #6 | Upgrade the vulnerable dependencies | PR #21 — fusionado (Dependabot no abrió PR de pip) |
-| #7 | Publish the audit log and the before/after evidence | PR de `docs/evidencias-lab1` |
-| #8 | Detect ReportAudit credentials in the whole Git history | Pendiente |
-| #9 | Make SCA and secret scanning required checks on main | Pendiente |
-| #10 | Publish a security policy and a private vulnerability reporting channel | Pendiente |
-| #11 | Release v1.0.0 with an SBOM and signed provenance | Pendiente |
-| #12 | Measure supply-chain maturity with OpenSSF Scorecard | Pendiente |
-| #13 | Build the CRA evidence index | Pendiente |
+| #6 | Upgrade the vulnerable dependencies | PR #21 — fusionado (el PR #22 de Dependabot quedó obsoleto y se cerró) |
+| #7 | Publish the audit log and the before/after evidence | [PR #23](https://github.com/jmorote-debug/reportaudit-lab/pull/23) — fusionado; bitácora y evidencias publicadas |
+| #8 | Detect ReportAudit credentials in the whole Git history | [PR #24](https://github.com/jmorote-debug/reportaudit-lab/pull/24) — fusionado; regla Gitleaks e historial documentados |
+| #9 | Make SCA and secret scanning required checks on main | [PR #25](https://github.com/jmorote-debug/reportaudit-lab/pull/25) — fusionado; cuatro checks obligatorios en main verificados |
+| #10 | Publish a security policy and a private vulnerability reporting channel | [SECURITY.md](https://github.com/jmorote-debug/reportaudit-lab/blob/main/SECURITY.md) y GHSA-6cwc-727j-68qq privado — Issue cerrado |
+| #11 | Release v1.0.0 with an SBOM and signed provenance | [PR #31](https://github.com/jmorote-debug/reportaudit-lab/pull/31) y [Release v1.0.0](https://github.com/jmorote-debug/reportaudit-lab/releases/tag/v1.0.0) — completado |
+| #12 | Measure supply-chain maturity with OpenSSF Scorecard | [PR #32](https://github.com/jmorote-debug/reportaudit-lab/pull/32) y [Scorecard](https://github.com/jmorote-debug/reportaudit-lab/actions/runs/47136406927) — 7,1/10 |
+| #13 | Build the CRA evidence index | En curso — expediente CRA y bitácora preparados; pendiente PR, revisión y aprobación |
 
 ---
 
@@ -304,7 +304,7 @@ Resultado:
 | Otros componentes | 4 GitHub Actions |
 | Componentes totales | 13 |
 | Formato del SBOM | CycloneDX |
-| `specVersion` | Pendiente de comprobar directamente en el JSON si se desea documentar el valor exacto |
+| `specVersion` | `1.7` |
 
 ## Efecto iceberg
 
@@ -488,14 +488,19 @@ Hasta este punto se han completado:
 - Triage de las 13 vulnerabilidades
 - Documento VEX
 
-Pendiente:
+Completado posteriormente:
 
-- Gitleaks / análisis de secretos
-- Controles SCA adicionales
-- Política de seguridad
-- Release y attestations
-- OpenSSF Scorecard
-- Índice final de evidencias CRA
+- Gitleaks / análisis de secretos: PR #24 y análisis del historial.
+- Controles SCA adicionales: PR #25, con pip-audit obligatorio.
+- Política de seguridad: SECURITY.md y canal privado de avisos.
+- Release y attestations: versión v1.0.0 publicada y verificada.
+- OpenSSF Scorecard: ejecución correcta y puntuación de 7,1/10.
+
+En curso:
+
+- Índice final de evidencias CRA: documento preparado en la rama
+  `docs/expediente-evidencias`, pendiente de revisión y fusión.
+
 # Parte L — Trivy (dependencias y secretos)
 
 Se ejecutó:
@@ -550,7 +555,7 @@ La lista blanca se aplica al valor completo (`fullmatch`) y no solo a `Path(nomb
 
 ## M.5 — Dependencias (PR #21)
 
-Dependabot no abrió ninguna alerta ni ningún PR de seguridad para pip, así que la actualización se hizo con un PR propio: `flask==3.1.3` en `requirements.in` y `pip-compile --upgrade`. Versiones resultantes: werkzeug 3.1.9, jinja2 3.1.6, flask 3.1.3, blinker 1.9.0, itsdangerous 2.2.0, click 8.5.1 y markupsafe 3.0.4.
+La actualización se hizo con un PR propio (#21): Dependabot llegó a abrir después el PR #22 (grupo `parches-de-seguridad`), que se cerró sin fusionar porque #21 ya había subido esas versiones. Cambio aplicado: `flask==3.1.3` en `requirements.in` y `pip-compile --upgrade`. Versiones resultantes: werkzeug 3.1.9, jinja2 3.1.6, flask 3.1.3, blinker 1.9.0, itsdangerous 2.2.0, click 8.5.1 y markupsafe 3.0.4.
 
 ---
 
@@ -593,15 +598,100 @@ Dependabot no abrió ninguna alerta ni ningún PR de seguridad para pip, así qu
 
 10. **Instalador de herramientas.** Descarga una versión fija y revisada de cada herramienta, calcula su SHA-256 y lo compara con el archivo oficial de sumas; si no coinciden, no instala nada. Eso detecta una descarga corrupta o alterada por el camino. No puede garantizar que la publicación oficial sea legítima: en el caso Trivy de 2026 los atacantes controlaban las etiquetas de la publicación, y una suma publicada por el atacante coincidiría con el binario malicioso. Para eso hacen falta firmas y procedencia verificables (Sigstore / attestations) y fijar versiones revisadas.
 
-11. *(Parte O — pendiente)*
-12. *(Parte P — pendiente)*
-13. *(Parte P — pendiente)*
-14. *(Parte R — pendiente)*
-15. *(Parte Q — pendiente)*
-16. *(Parte S — pendiente)*
-17. *(Parte T — pendiente)*
+11. **Código limpio, historial no.** `gitleaks dir app` analiza los archivos tal como están hoy, y la Parte M ya sacó las credenciales. `gitleaks git .` recorre los 11 commits, y en el de importación (`946d9e4`) siguen escritas. Lo que cierra el riesgo de verdad es **rotarlas** en sus proveedores, porque así los valores del historial ya no sirven. Reescribir el historial no basta en un repositorio público: ya puede haber clones y forks.
+12. **Ratchet.** Si en la Parte G se hubiera exigido pip-audit, ningún PR (ni el de Semgrep ni el de Dependabot) se habría podido fusionar, porque las dependencias tenían 13 vulnerabilidades. Primero se lleva el sistema al nivel deseado (PRs #20 y #21: 0 vulnerabilidades) y solo después se prohíbe retroceder (PR #25 + protección de `main`). El PR de prueba con werkzeug 3.0.1 demostró que ya no se puede volver atrás.
+13. **Alerta de Dependabot vs check obligatorio.** Una alerta de Dependabot informa y propone un PR de corrección, pero no impide fusionar nada. `SCA - pip-audit` es un check obligatorio de `main`: si un PR introduce una dependencia vulnerable, ese PR no se puede fusionar.
+14. **Huellas vs firma.** `sha256sum -c` solo demuestra que el archivo coincide con `SHA256SUMS`, pero quien pueda cambiar el paquete en la Release también puede cambiar ese archivo. `gh attestation verify` comprueba una firma Sigstore emitida a la identidad OIDC de mi workflow (`publicar-version.yml`, en `jmorote-debug/reportaudit-lab`, desde `refs/tags/v1.0.0`) y registrada en un log público de transparencia. Un atacante no puede generarla, así que `alterado.tar.gz` no verifica aunque recalcule las huellas.
+15. **Divulgación privada y SECURITY.md.** Un investigador debe utilizar el canal privado porque un Issue público expondría los detalles de la vulnerabilidad antes de que el responsable pudiera investigarla o corregirla. `SECURITY.md` indica las versiones soportadas y el procedimiento para notificar problemas de seguridad. En mi repositorio se activó Private Vulnerability Reporting y `santiloc` notificó la antigua inyección SQL de `/reportes`. Acepté el informe `GHSA-6cwc-727j-68qq`, documenté las versiones afectadas y corregidas, la severidad y CWE-89, y agradecí el aviso. El GHSA permanece como borrador privado, sin publicar ni solicitar un CVE.
+16. **Interpretación de Maintained.** Un 0 en `Maintained` no demuestra que ReportAudit tenga una vulnerabilidad. Scorecard intenta valorar la continuidad del mantenimiento a partir de la actividad histórica, pero mi repositorio es demasiado reciente para disponer de los 90 días de historial que utiliza esta comprobación. Por tanto, esa puntuación refleja una limitación del contexto y de los datos disponibles, no necesariamente una falta de seguridad. He aprendido que las métricas deben interpretarse junto con su explicación: una nota alta no garantiza que el código sea seguro y una baja no siempre identifica un riesgo explotable. El workflow de Scorecard se ejecutó correctamente, pero eso tampoco significa que todos sus checks obtuvieran buena nota.
+17. **De la teoría de la Práctica 2 a la evidencia real.** En la pregunta B5 de la Práctica 2 relacionábamos los requisitos del Anexo I de la CRA con prácticas y herramientas de seguridad. En este laboratorio ya puedo aportar pruebas verificables: análisis SAST y SCA en GitHub Actions, correcciones revisadas mediante Pull Requests, SBOM CycloneDX, resultados de Grype y Trivy, documento VEX, política `SECURITY.md`, canal privado de vulnerabilidades y Release v1.0.0 con huellas y atestaciones Sigstore. El expediente CRA reúne doce filas con enlaces y procedimientos de comprobación para terceros. Sin embargo, este trabajo todavía no incluye una evaluación de riesgos formal, la documentación técnica completa del Anexo VII, una declaración UE de conformidad ni el marcado CE. Por eso el expediente reúne evidencias técnicas, pero no equivale a una declaración de conformidad con la CRA.
 
-## Backlog del laboratorio (Issues)
+## Estado del backlog
 
-| Issue | Título | PR o evidencia de cierre |
+El estado de los trece Issues y sus evidencias se encuentra en la tabla «Backlog del laboratorio» al inicio de esta bitácora.
+
+---
+
+## Bloque final — Publicar y demostrar (Partes O–T)
+
+### O. Secretos en el historial (Gitleaks)
+
+Gitleaks 8.30.1 se instaló a mano comprobando su SHA-256 contra la lista oficial (`gitleaks_8.30.1_linux_x64.tar.gz: OK`).
+
+| Escaneo | Comando | N.º de hallazgos | Commit(s) donde aparecen |
+|---|---|---|---|
+| Código actual, reglas por defecto | `gitleaks dir app` | 0 | — |
+| Historial, reglas por defecto | `gitleaks git .` | 1 (`generic-api-key`, solo `NOTIFICATION_API_KEY`) | `946d9e4` (importación), línea 21 |
+| Historial, con regla propia | `gitleaks git . -c .gitleaks.toml` | 2 (`reportaudit-hardcoded-credential`) | `946d9e4`, líneas 21 y 22 |
+| Historial, tras .gitleaksignore | `gitleaks git . -c .gitleaks.toml` | 0 | — |
+
+**¿Por qué el código actual está limpio y el historial no?** La Parte M creó un commit nuevo en el que las credenciales ya no están, pero el commit de importación `946d9e4` sigue existiendo en GitHub, en cada clon y en cada fork, y cualquiera puede verlo con `git log -p`. Las reglas por defecto solo vieron la clave de API (por su entropía); la contraseña SMTP no sigue ningún formato conocido, por eso hizo falta una regla propia.
+
+**¿Qué medida de la Parte M cierra el riesgo?** La **rotación** de las credenciales: los valores del historial dejan de servir. Mover los valores a variables de entorno evita que vuelvan a entrar, pero no cierra el riesgo de los que ya se publicaron. Borrar la línea no basta.
+
+**`.gitleaksignore` frente a desactivar la regla:** cada línea apunta a un hallazgo concreto (`commit:archivo:regla:línea`) de una credencial ya rotada, y el motivo queda revisado en el PR #24. La regla sigue activa: cualquier secreto nuevo, incluso en el mismo archivo, hace fallar el análisis.
+
+### P. Puertas obligatorias en main
+
+| Check | ¿Exigido en main? | Resultado en el PR de prueba (test/puerta-sca) |
 |---|---|---|
+| SAST - SonarQube Cloud | Sí | ✓ verde |
+| SAST - CodeQL | Sí | ✓ verde |
+| SCA - pip-audit | Sí | ✗ rojo (werkzeug 3.1.3: 7 vulnerabilidades) |
+| Secretos - Gitleaks | Sí | ✓ verde |
+
+- Los dos jobs nuevos se añadieron en el PR #25, con permisos de solo lectura y versiones fijadas (`pypa/gh-action-pip-audit@v1.1.0` y Gitleaks `8.30.1`).
+- **Secret scanning** y **push protection** activados (`enabled`).
+- PR #26: no llegó a ejecutar el pipeline por una caída de GitHub.
+- PR #27 (werkzeug 3.0.1): `SCA - pip-audit` salió en rojo, pero **por un motivo equivocado**: la entrada `disable-pip` no existe en `gh-action-pip-audit@v1.1.0` (*Unexpected input(s) 'disable-pip'*), así que la acción intentó instalar las dependencias y pip falló porque flask 3.1.3 exige werkzeug ≥ 3.1. Un check en rojo no demuestra nada si no se lee por qué falla.
+- PR #29 (werkzeug 3.1.3, compatible con flask pero vulnerable): `SCA - pip-audit` → **Found 7 known vulnerabilities in 1 package** (PYSEC-2026-2046, PYSEC-2026-2044, PYSEC-2026-2320, PYSEC-2026-4312…, corregidas entre 3.1.4 y 3.1.9). La puerta funciona. Se cerró sin fusionar.
+- PR #28: quita la entrada `disable-pip` no soportada del workflow.
+- El check "SonarCloud Code Analysis" (Quality Gate) sigue fallando por falta de cobertura de tests; no es un check obligatorio.
+
+### Q. Divulgación coordinada (simulacro)
+
+- Informe recibido de (usuario de GitHub):
+- Identificador del borrador de aviso (GHSA-…):
+- Severidad y vector CVSS:
+- CWE:
+- Versiones afectadas / versión corregida:
+
+### R. Versión 1.0.0 verificable
+
+| Comprobación | Comando | Resultado |
+|---|---|---|
+| Huellas SHA-256 | `sha256sum -c SHA256SUMS` | OK — `reportaudit-1.0.0.tar.gz: OK`, `reportaudit-sbom.cdx.json: OK` |
+| Procedencia (SLSA) | `gh attestation verify reportaudit-1.0.0.tar.gz --repo jmorote-debug/reportaudit-lab` | Verification succeeded! (workflow `publicar-version.yml`, `refs/tags/v1.0.0`) |
+| SBOM atestado | `gh attestation verify … --predicate-type https://cyclonedx.org/bom` | Verification succeeded! (predicado CycloneDX) |
+| Archivo alterado | `gh attestation verify alterado.tar.gz --repo jmorote-debug/reportaudit-lab` | Falla: la huella es completamente distinta y ninguna atestación corresponde a ese archivo |
+
+
+Release: https://github.com/jmorote-debug/reportaudit-lab/releases/tag/v1.0.0 — `reportaudit-1.0.0.tar.gz`, `reportaudit-sbom.cdx.json`, `SHA256SUMS`, `reportaudit-provenance.sigstore.json`, `reportaudit-sbom.sigstore.json`. Salida completa en `docs/evidencias/verificacion-v1.0.0.txt`.
+
+**Qué detecta cada comprobación:**
+- **Huellas SHA-256:** una descarga incompleta o corrupta. Si un atacante cambia el paquete **y** también `SHA256SUMS`, no lo detecta.
+- **Procedencia (SLSA):** un paquete sustituido o modificado aunque se hayan cambiado las huellas, porque el atacante no puede falsificar la firma Sigstore de mi workflow. Demuestra qué workflow, qué repositorio y qué etiqueta lo construyeron.
+- **SBOM atestado:** un SBOM cambiado o que no corresponde a ese paquete exacto.
+- **Lo que ninguna detecta:** que el código del propio commit etiquetado sea malicioso o vulnerable, o que alguien haya comprometido el workflow o el repositorio. En ese caso la procedencia es "correcta": dice la verdad sobre un build malo. Eso solo lo frenan los checks de cada PR, la revisión humana y la protección de `main`.
+
+### S. Madurez (OpenSSF Scorecard)
+
+| Check | Puntuación (0–10) | Qué la explica |
+|---|---|---|
+| Puntuación global | **7,1** | Resultado de OpenSSF Scorecard v5.5.0, ejecución del 03/12/2026 |
+| Pinned-Dependencies | 0 | Las acciones de GitHub usan etiquetas en lugar de hashes de commit |
+| Maintained | 0 | El repositorio tiene menos de 90 días de antigüedad |
+| License | 0 | Scorecard no detecta un archivo de licencia |
+| Fuzzing | 0 | No se han integrado herramientas de fuzzing |
+| CII-Best-Practices | 0 | No se ha solicitado una insignia OpenSSF Best Practices |
+
+
+**Observaciones:** `Contributors` también obtiene 0, por no detectarse organizaciones contribuyentes. `Signed-Releases` obtiene 8/10, al reconocer un artefacto firmado de la versión 1.0.0. `Branch-Protection` y `Packaging` figuran como no evaluables (-1), no como puntuaciones de seguridad. La ejecución puede comprobarse en [GitHub Actions](https://github.com/jmorote-debug/reportaudit-lab/actions/runs/47136406927).
+
+
+### T. Expediente de evidencias
+
+Ver `docs/cra/expediente-evidencias.md`.
+
+Compara el expediente con tu respuesta B5 de la Práctica 2: ¿qué evidencia imaginaste que ahora
+existe de verdad, y cuál sigue sin existir?
