@@ -1,0 +1,23 @@
+## Verificación de ReportAudit v1.0.0 (2026-12-03T15:05Z)
+
+$ sha256sum -c SHA256SUMS
+reportaudit-1.0.0.tar.gz: OK
+reportaudit-sbom.cdx.json: OK
+
+$ gh attestation verify reportaudit-1.0.0.tar.gz --repo jmorote-debug/reportaudit-lab
+
+$ gh attestation verify reportaudit-1.0.0.tar.gz --repo jmorote-debug/reportaudit-lab --predicate-type https://cyclonedx.org/bom
+
+--- Archivo alterado ---
+$ sha256sum reportaudit-1.0.0.tar.gz alterado.tar.gz
+e52e0fc579eae91c52af24d4c0e4a706ea7e983289fb10163fb50ac0f93f0295  reportaudit-1.0.0.tar.gz
+4b9c7ec35cf4ba9d3f324fec0e0d47203fd502ec23069fe70cc440ba3bae3c96  alterado.tar.gz
+
+$ gh attestation verify alterado.tar.gz --repo jmorote-debug/reportaudit-lab
+
+Error: HTTP 404: Not Found (https://api.github.com/repos/jmorote-debug/reportaudit-lab/attestations/sha256:4b9c7ec35cf4ba9d3f324fec0e0d47203fd502ec23069fe70cc440ba3bae3c96?per_page=30&predicate_type=https%3A%2F%2Fslsa.dev%2Fprovenance%2Fv1)
+(la verificación falla, como se esperaba)
+
+## Resultado de las verificaciones (formato JSON)
+{"buildSignerURI":"https://github.com/jmorote-debug/reportaudit-lab/.github/workflows/publicar-version.yml@refs/tags/v1.0.0","sourceRepositoryRef":"refs/tags/v1.0.0","sourceRepositoryURI":"https://github.com/jmorote-debug/reportaudit-lab"}
+https://cyclonedx.org/bom
